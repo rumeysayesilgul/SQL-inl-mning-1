@@ -23,7 +23,7 @@ GO
 -- SKAPA TABELLER
 CREATE TABLE [Kunder] (
   [KundID] INT IDENTITY (1,1), 
-  [KundOrgNr] VARCHAR(30),
+  [KundOrgNr] VARCHAR(30) UNIQUE,
   [Företagsnamn] NVARCHAR(40),
   [Epost] NVARCHAR(50),
   [Telefonnummer] VARCHAR(20),
@@ -32,11 +32,13 @@ CREATE TABLE [Kunder] (
 
 CREATE TABLE [Konsulter] (
   [KonsultID] INT IDENTITY (1,1), 
-  [Personnummer] VARCHAR(15),
+  [Personnummer] VARCHAR(15) UNIQUE,
   [Namn] NVARCHAR(40),
   [TimPris] DECIMAL(10,2),
   [Yrkesroll] NVARCHAR(30),
-  PRIMARY KEY ([KonsultID])
+  PRIMARY KEY ([KonsultID]),
+  CONSTRAINT [CK_Konsulter_TimPris]
+   CHECK ([TimPris] > 0 )
 );
 
 CREATE TABLE [Uppdrag] (
@@ -47,12 +49,14 @@ CREATE TABLE [Uppdrag] (
   [Slutdatum] DATE,
   [Rollbeskrivning] NVARCHAR (100),
   PRIMARY KEY ([UppdragsID]),
-  CONSTRAINT [FK_Uppdrag_KundID]
-    FOREIGN KEY ([KundID])
-      REFERENCES [Kunder]([KundID]),
-  CONSTRAINT [FK_Uppdrag_KonsultID]
-    FOREIGN KEY ([KonsultID])
-      REFERENCES [Konsulter]([KonsultID])
+CONSTRAINT [FK_Uppdrag_KundID]
+  FOREIGN KEY ([KundID])
+    REFERENCES [Kunder]([KundID]),
+CONSTRAINT [FK_Uppdrag_KonsultID]
+  FOREIGN KEY ([KonsultID])
+    REFERENCES [Konsulter]([KonsultID]),
+CONSTRAINT [CK_Uppdrag_Datum]
+  CHECK ([Slutdatum] >= [Startdatum])
 );
 
 -- -- 3. POPULERA DATA
