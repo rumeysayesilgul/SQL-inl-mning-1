@@ -18,7 +18,7 @@ Det finns inga transitiva beroenden mellan kolumner som ligger utanför nycklarn
 ## DevSecOps-reflektion
 
 **1. Sec – SQL-injektion**  
-Jag skulle använda parametriserade SQL-frågor i webbapplikationen så att inmatningen skickas som ett parametervärde och behandlas som data. Webbappens databaskonto skulle bara ha de behörigheter det behöver och sakna behörighet att radera databasen.
+Jag skulle använda parametriserade SQL-frågor i webbapplikationen så att SQL-koden och inmatningen skickas separat. Inmatningen skickas som ett parametervärde och behandlas alltid som data, aldrig som körbar SQL-kod, så även om en angripare skriver t.ex. '; DROP TABLE Kunder; -- blir det bara en vanlig text. Webbappens databaskonto skulle bara ha de behörigheter det behöver och sakna behörighet att radera databasen.
 
 **2. Ops – Sökning på organisationsnummer**  
-Jag skulle skapa ett icke-klustrat index på `Kunder.KundOrgNr` så att SQL Server kan hitta en kund via organisationsnumret utan att läsa igenom hela kundtabellen. Ett index på `Uppdrag.KundID` skulle också hjälpa SQL Server att hitta kundens uppdrag när tabellerna kopplas ihop.
+Jag skulle skapa ett icke-klustrat index (Non-Clustered Index) på Kunder.KundOrgNr så att SQL Server kan hitta en kund via organisationsnumret med en snabb Index Seek, istället för en kostsam Table Scan där hela kundtabellen läses igenom rad för rad. Ett index på Uppdrag.KundID skulle också hjälpa SQL Server att snabbt hitta kundens uppdrag när tabellerna kopplas ihop med JOIN.
